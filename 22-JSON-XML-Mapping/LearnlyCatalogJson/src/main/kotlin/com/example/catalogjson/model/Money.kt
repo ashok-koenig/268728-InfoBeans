@@ -1,6 +1,9 @@
 package com.example.catalogjson.model
 
+import com.example.catalogjson.json.MoneySerializer
 import com.fasterxml.jackson.annotation.JsonFormat
+import tools.jackson.databind.annotation.JsonSerialize
 import java.math.BigDecimal
 
-data class Money(@get:JsonFormat(shape = JsonFormat.Shape.STRING) val amount: BigDecimal, val currency: String)
+@JsonSerialize(using = MoneySerializer::class)
+data class Money(val amount: BigDecimal, val currency: String)
