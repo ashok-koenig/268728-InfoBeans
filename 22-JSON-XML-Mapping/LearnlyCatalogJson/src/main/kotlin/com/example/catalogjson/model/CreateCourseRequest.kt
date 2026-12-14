@@ -1,6 +1,7 @@
 package com.example.catalogjson.model
 
 import com.fasterxml.jackson.annotation.JsonAlias
+import com.fasterxml.jackson.annotation.JsonFormat
 import com.fasterxml.jackson.annotation.JsonProperty
 import java.time.LocalDate
 
@@ -9,6 +10,7 @@ data class CreateCourseRequest(
     val subtitle: String?,
     val level: Level?,
     val price: Money?,
+    @param:JsonFormat(pattern = "dd MMM yyyy")
     val launchDate: LocalDate?,
     val tags: List<String>?
 )
