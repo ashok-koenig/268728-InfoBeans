@@ -1,17 +1,19 @@
 package com.example.catalogjson.model
 
+import com.fasterxml.jackson.annotation.JsonIgnore
+import com.fasterxml.jackson.annotation.JsonProperty
 import java.time.Instant
 import java.time.LocalDate
 
 data class CourseDto(
     val id: Long,
-    val title: String,
+    @get:JsonProperty("name") val title: String,
     val subtitle: String?,
     val level: Level,
     val price: Money,
     val launchDate: LocalDate,
     val publishedAt: Instant?,
-    val internalNote: String,
+    @get:JsonIgnore val internalNote: String,
     val instructor: String,
     val tags: List<String>
 ) {

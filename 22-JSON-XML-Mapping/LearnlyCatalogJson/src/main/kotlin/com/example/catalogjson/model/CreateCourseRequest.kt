@@ -1,9 +1,11 @@
 package com.example.catalogjson.model
 
+import com.fasterxml.jackson.annotation.JsonAlias
+import com.fasterxml.jackson.annotation.JsonProperty
 import java.time.LocalDate
 
 data class CreateCourseRequest(
-    val title: String?,
+    @param:JsonProperty("name") @param:JsonAlias("title") val title: String?,
     val subtitle: String?,
     val level: Level?,
     val price: Money?,
