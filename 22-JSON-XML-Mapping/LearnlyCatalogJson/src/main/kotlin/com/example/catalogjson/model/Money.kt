@@ -7,6 +7,6 @@ import tools.jackson.databind.annotation.JsonDeserialize
 import tools.jackson.databind.annotation.JsonSerialize
 import java.math.BigDecimal
 
-@JsonSerialize(using = MoneySerializer::class)
-@JsonDeserialize(using = MoneyDeserializer::class)
+//@JsonSerialize(using = MoneySerializer::class)
+//@JsonDeserialize(using = MoneyDeserializer::class)
 data class Money(val amount: BigDecimal, val currency: String)
