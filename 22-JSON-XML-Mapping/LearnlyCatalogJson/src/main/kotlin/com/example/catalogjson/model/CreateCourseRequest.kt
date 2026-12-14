@@ -5,7 +5,7 @@ import com.fasterxml.jackson.annotation.JsonProperty
 import java.time.LocalDate
 
 data class CreateCourseRequest(
-    @param:JsonProperty("name") @param:JsonAlias("title") val title: String?,
+    @param:JsonProperty("name") @param:JsonAlias("title", "test")  val title: String?,
     val subtitle: String?,
     val level: Level?,
     val price: Money?,
