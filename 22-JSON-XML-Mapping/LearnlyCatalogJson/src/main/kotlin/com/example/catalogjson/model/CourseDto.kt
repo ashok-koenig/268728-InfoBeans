@@ -4,11 +4,15 @@ import com.fasterxml.jackson.annotation.JsonFormat
 import com.fasterxml.jackson.annotation.JsonIgnore
 import com.fasterxml.jackson.annotation.JsonInclude
 import com.fasterxml.jackson.annotation.JsonProperty
+import com.fasterxml.jackson.annotation.JsonRootName
+import tools.jackson.dataformat.xml.annotation.JacksonXmlProperty
 import java.time.Instant
 import java.time.LocalDate
 
 //@JsonInclude(JsonInclude.Include.ALWAYS)
+@JsonRootName("course")
 data class CourseDto(
+    @get:JacksonXmlProperty(isAttribute = true)
     val id: Long,
     @get:JsonProperty("name") val title: String,
     val subtitle: String?,
