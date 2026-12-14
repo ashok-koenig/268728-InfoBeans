@@ -12,9 +12,10 @@ import org.springframework.web.bind.annotation.RestController
 import org.springframework.web.server.ResponseStatusException
 
 @RestController
-@RequestMapping("/api/v2/courses")
+//@RequestMapping("/api/v2/courses")
+@RequestMapping("/api/courses")
 class CourseV2Controller(private val catalog: CatalogData) {
-    @GetMapping
+    @GetMapping(version = "2.0")
     fun list(
         @RequestParam(defaultValue = "0") page: Int,
         @RequestParam(defaultValue = "20") size: Int
@@ -28,8 +29,8 @@ class CourseV2Controller(private val catalog: CatalogData) {
             size,
             all.size.toLong())
     }
-    
-    @GetMapping("/{id}")
+
+    @GetMapping(path = ["/{id}"] , version = "2.0")
     fun get(@PathVariable id: Long): CourseV2 = catalog.find(id)?.let { CourseV2.from(it) }
         ?: throw ResponseStatusException(HttpStatus.NOT_FOUND, "Course $id not found")
 }

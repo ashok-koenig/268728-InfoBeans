@@ -12,13 +12,13 @@ import org.springframework.web.bind.annotation.RestController
 @RequestMapping("/api/courses")
 class CourseController(private val catalog: CatalogData) {
 
-    @GetMapping
+    @GetMapping(version = "1.0")
     fun list(@RequestParam(required = false) level: String?): List<CourseV1> =
         catalog.all()
             .filter { level == null || it.level.name.equals(level, true) }
             .map { CourseV1.from(it) }
 
-    @GetMapping("/{id}")
+    @GetMapping(path = ["/{id}"] , version = "1.0")
     fun get(@PathVariable id: Long): CourseV1? = catalog.find(id)?.let { CourseV1.from(it) }
 
 }
