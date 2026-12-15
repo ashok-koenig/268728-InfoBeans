@@ -4,14 +4,24 @@ import com.example.enrollment.domain.Course
 import com.example.enrollment.domain.PricingPolicy
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.DisplayName
+import org.junit.jupiter.api.Nested
+import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertAll
 import java.math.BigDecimal
 import java.time.LocalDate
 import kotlin.test.assertEquals
 
+@Tag("pricing")
 class PricingPolicyTest {
+
+    val course = Course(1L,
+        "Spring Boot Essentials",
+        BigDecimal("499.00"),
+        LocalDate.of(2027, 3, 1),
+        30)
 
     private lateinit var policy: PricingPolicy
 
@@ -20,11 +30,33 @@ class PricingPolicyTest {
         policy = PricingPolicy()
     }
 
-    val course = Course(1L,
-        "Spring Boot Essentials",
-        BigDecimal("499.00"),
-        LocalDate.of(2027, 3, 1),
-        30)
+    @Disabled("coupon expiry is not specified yet")
+    @Test
+    fun `expired coupon is rejected`() {
+    }
+
+    @Nested
+    inner class Coupons {
+
+        @Test
+        fun `student coupon takes 10 percent off`() {
+            val price = policy.priceFor(course,
+                LocalDate.of(2027,2,22),
+                "STUDENT10")
+
+            assertEquals(BigDecimal("449.10"), price)
+        }
+
+        @Test
+        fun `unknown coupon is ignored`() {
+            val price = policy.priceFor(course,
+                LocalDate.of(2027,2,22),
+                "FREEBIE")
+
+            assertEquals(BigDecimal("499.00"), price)
+        }
+    }
+
 
     @Test
     fun `full price when enrolling a week before the start`() {
