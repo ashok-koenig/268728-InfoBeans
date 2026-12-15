@@ -2,6 +2,7 @@ package com.example.catalogapi.model
 
 import io.swagger.v3.oas.annotations.media.Schema
 
+@Schema(description = "A course v1 schema")
 data class CourseV1(
     @field:Schema(description = "Id of the course", example = "1")
     val id: Long,

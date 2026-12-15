@@ -1,0 +1,96 @@
+openapi: 3.1.0
+info:
+  title: Learnly Catalogue API
+  version: "2.0"
+paths:
+  /api/courses:
+    get:
+      summary: List courses
+      parameters:
+        - name: API-Version
+          in: header
+          required: true
+          schema:
+            type: string
+            enum: ["2.0"]
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 0
+        - name: size
+          in: query
+          schema:
+            type: integer
+            default: 2
+      responses:
+        "200":
+          description: One page of courses
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CoursePage"
+  /api/courses/{id}:
+    get:
+      summary: Get one course
+      parameters:
+        - name: API-Version
+          in: header
+          required: true
+          schema:
+            type: string
+            enum: ["2.0"]
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        "200":
+          description: The course
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Course"
+        "404":
+          description: No course with this id
+components:
+  schemas:
+    CoursePage:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/Course"
+        page:
+          type: integer
+        size:
+          type: integer
+        total:
+          type: integer
+          format: int64
+    Course:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        name:
+          type: string
+        level:
+          type: string
+        price:
+          $ref: "#/components/schemas/Price"
+        tags:
+          type: array
+          items:
+            type: string
+    Price:
+      type: object
+      properties:
+        amount:
+          type: number
+        currency:
+          type: string
