@@ -29,4 +29,10 @@ class PerClassLifecycleTest {
         calls++
         assertEquals(1, calls)
     }
+
+    @Test
+    fun `tests share one instance 2`() {
+        calls++
+        assertEquals(2, calls)
+    }
 }
