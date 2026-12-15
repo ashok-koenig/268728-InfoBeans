@@ -3,6 +3,7 @@ package com.example.enrollment
 import com.example.enrollment.domain.Course
 import com.example.enrollment.domain.PricingPolicy
 import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertAll
@@ -12,6 +13,13 @@ import kotlin.test.assertEquals
 
 class PricingPolicyTest {
 
+    private lateinit var policy: PricingPolicy
+
+    @BeforeEach
+    fun setUp() {
+        policy = PricingPolicy()
+    }
+
     val course = Course(1L,
         "Spring Boot Essentials",
         BigDecimal("499.00"),
@@ -20,7 +28,6 @@ class PricingPolicyTest {
 
     @Test
     fun `full price when enrolling a week before the start`() {
-        val policy = PricingPolicy()
 
         val price = policy.priceFor(course,
             LocalDate.of(2027, 2, 22),
@@ -32,7 +39,6 @@ class PricingPolicyTest {
     @Test
     @DisplayName("early bird: 15 percent off from 14 days before the start")
     fun earlyBird() {
-        val policy = PricingPolicy()
 
         val price = policy.priceFor(course,
             LocalDate.of(2027, 2, 15),
@@ -43,7 +49,6 @@ class PricingPolicyTest {
 
     @Test
     fun `early bird price is lower than the list price`() {
-        val policy = PricingPolicy()
 
         val price = policy.priceFor(course, LocalDate.of(2027, 2, 15), null)
 
@@ -52,7 +57,7 @@ class PricingPolicyTest {
 
     @Test
     fun `price keeps two decimals and rounds half up`() {
-        val policy = PricingPolicy()
+
         val odd = course.copy(price = BigDecimal("333.33"))
 
         val price = policy.priceFor(odd, LocalDate.of(2027, 2, 15), null)
@@ -63,7 +68,6 @@ class PricingPolicyTest {
 
     @Test
     fun `price breakdown checked with assertAll`() {
-        val policy = PricingPolicy()
 
         val price = policy.priceFor(course, LocalDate.of(2027, 2, 15), "STUDENT10")
 
