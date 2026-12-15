@@ -13,9 +13,13 @@ import com.example.enrollment.exception.AlreadyEnrolledException
 import com.example.enrollment.exception.CourseFullException
 import com.example.enrollment.exception.CourseNotFoundException
 import io.mockk.Called
+import io.mockk.clearMocks
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.slot
+import io.mockk.spyk
 import io.mockk.verify
+import io.mockk.verifyOrder
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
@@ -89,4 +93,48 @@ class EnrollmentServiceTest {
 
         verify { payments wasNot Called }
     }
+
+    @Test
+    fun `captures the enrolment that is saved`() {
+        val saved = slot<Enrollment>()
+        every { enrollments.save(capture(saved)) } answers { saved.captured.copy(id = 8L) }
+
+        service.enroll(1L, "asha@mail.example", "STUDENT10", today)
+
+        assertEquals(1L, saved.captured.courseId)
+        assertEquals(BigDecimal("381.74"), saved.captured.amountPaid)
+        assertEquals(LocalDate.of(2027, 2, 1), saved.captured.enrolledOn)
+        verify { enrollments.save(match { it.courseId == 1L }) }
+    }
+
+    @Test
+    fun `sends the receipt after the enrolment is saved`() {
+        service.enroll(1L, "asha@mail.example", null, today)
+
+        verifyOrder {
+            enrollments.save(any())
+            notifier.sendReceipt("asha@mail.example", "Spring Boot Essentials", BigDecimal("424.15"))
+        }
+    }
+
+    @Test
+    fun `a spy keeps the real pricing and records the call`() {
+        val pricing = spyk(PricingPolicy())
+        val spied = EnrollmentService(courses, enrollments, payments, notifier, pricing)
+
+        spied.enroll(1L, "asha@mail.example", null, today)
+
+        verify(exactly = 1) { pricing.priceFor(course, LocalDate.of(2027, 2, 1), null) }
+    }
+
+
+    @Test
+    fun `clearMocks resets recorded calls but keeps nothing else`() {
+        service.enroll(1L, "asha@mail.example", null, today)
+        clearMocks(enrollments, answers = false)
+
+        verify(exactly = 0) { enrollments.save(any()) }
+    }
+
+
 }
