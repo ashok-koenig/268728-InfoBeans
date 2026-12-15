@@ -11,6 +11,7 @@ import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertAll
 import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.CsvSource
 import org.junit.jupiter.params.provider.ValueSource
 import java.math.BigDecimal
 import java.time.LocalDate
@@ -39,6 +40,15 @@ class PricingPolicyTest {
             course.startDate.minusDays(daysBefore),
             null)
         assertEquals(BigDecimal("424.15"), price)
+    }
+
+    @ParameterizedTest
+    @CsvSource("30, 424.15", "14, 424.15", "13, 499.00", "1, 499.00", "0, 499.00")
+    fun `early bird starts at 14 days`(daysBefore: Long, expected: BigDecimal) {
+        val price = policy.priceFor(course,
+            course.startDate.minusDays(daysBefore),
+            null)
+        assertEquals(expected, price)
     }
 
     @Disabled("coupon expiry is not specified yet")
