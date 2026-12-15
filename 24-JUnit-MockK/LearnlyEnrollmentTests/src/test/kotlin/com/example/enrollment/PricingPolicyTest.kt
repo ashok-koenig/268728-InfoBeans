@@ -10,6 +10,8 @@ import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertAll
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.ValueSource
 import java.math.BigDecimal
 import java.time.LocalDate
 import kotlin.test.assertEquals
@@ -28,6 +30,15 @@ class PricingPolicyTest {
     @BeforeEach
     fun setUp() {
         policy = PricingPolicy()
+    }
+
+    @ParameterizedTest
+    @ValueSource(longs = [14, 20 ,100])
+    fun `early bird applies from 14 days on`(daysBefore: Long) {
+        val price = policy.priceFor(course,
+            course.startDate.minusDays(daysBefore),
+            null)
+        assertEquals(BigDecimal("424.15"), price)
     }
 
     @Disabled("coupon expiry is not specified yet")
