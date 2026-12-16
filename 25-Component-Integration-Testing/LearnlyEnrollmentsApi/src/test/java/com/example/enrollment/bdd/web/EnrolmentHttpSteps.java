@@ -12,8 +12,8 @@ import org.springframework.test.web.servlet.ResultActions;
 
 import java.math.BigDecimal;
 
-import static org.mockito.Mockito.reset;
-import static org.mockito.Mockito.when;
+import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -56,6 +56,21 @@ public class EnrolmentHttpSteps {
     @Then("the response field {string} is {bigdecimal}")
     public void numberField(String field, BigDecimal expected) throws Exception {
         response.andExpect(jsonPath("$." + field).value(expected.doubleValue()));
+    }
+
+    @When("the client posts this body")
+    public void postThisBody(String body) throws Exception {
+        postBody(body);
+    }
+
+    @Then("the response is a problem detail")
+    public void problemDetail() throws Exception {
+        response.andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON));
+    }
+
+    @Then("the service was never asked to enrol anyone")
+    public void neverEnrolled() {
+        verify(service, never()).enroll(anyLong(), anyString(), any());
     }
 
     private void postBody(String body) throws Exception {
