@@ -51,6 +51,11 @@ public class EnrolmentSteps {
         enrol(email, courseId, coupon);
     }
 
+    @When("{string} enrols in course {long}")
+    public void enrols(String email, long courseId) {
+        enrol(email, courseId, null);
+    }
+
     @Then("the API answers with status {int}")
     public void responseStatusIs(int expected) {
         assertEquals(expected, status);

@@ -9,7 +9,7 @@ Feature: Enrolling in a Learnly course, end to end
     Then the API answers with status 201
     And the student was charged 269.10
     And the enrolment can be read back
-    
+
   Scenario: A course that does not exist is a 404
     When "asha@mail.example" enrols in course 99
     Then the API answers with status 404
