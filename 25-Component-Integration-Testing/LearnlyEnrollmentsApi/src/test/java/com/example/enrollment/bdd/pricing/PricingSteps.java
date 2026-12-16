@@ -29,8 +29,15 @@ public class PricingSteps {
         price = policy.priceFor(course, null);
     }
 
+    @When("a student enrols with the coupon {string}")
+    public void enrolsWithCoupon(String coupon) {
+        price = policy.priceFor(course, coupon);
+    }
+
     @Then("the student pays {bigdecimal}")
     public void theStudentPays(BigDecimal expected){
         assertEquals(expected.setScale(2), price.setScale(2));
     }
+
+
 }
