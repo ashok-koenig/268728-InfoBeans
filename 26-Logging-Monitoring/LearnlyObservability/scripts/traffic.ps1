@@ -1,5 +1,5 @@
 # Creates realistic business events against the running application (http://localhost:8089).
-$base = if ($env:BASE) { $env:BASE } else { "http://localhost:8089/api/enrollments" }
+$base = if ($env:BASE) { $env:BASE } else { "http://localhost:8080/api/enrollments" }
 
 function Enrol($courseId, $email, $coupon = $null) {
     $body = @{ courseId = $courseId; studentEmail = $email }
