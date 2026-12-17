@@ -10,6 +10,7 @@ import com.example.enrollment.exception.AlreadyEnrolledException
 import com.example.enrollment.exception.CourseNotFoundException
 import com.example.enrollment.exception.EnrollmentNotFoundException
 import com.example.enrollment.exception.PaymentDeclinedException
+import io.micrometer.core.instrument.MeterRegistry
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
 
@@ -18,7 +19,8 @@ class EnrollmentService(
     private val courses: CourseRepository,
     private val enrollments: EnrollmentRepository,
     private val payments: PaymentGateway,
-    private val pricing: PricingPolicy
+    private val pricing: PricingPolicy,
+    private val meters: MeterRegistry
 ) {
 
     private val log = LoggerFactory.getLogger(EnrollmentService::class.java)
@@ -65,6 +67,9 @@ class EnrollmentService(
             .addKeyValue("amount", amount)
             .addKeyValue("student", maskEmail(studentEmail))
             .log()
+
+        meters.counter("enrollments.created", "courseId", courseId.toString()).increment()
+
         return saved
     }
 
