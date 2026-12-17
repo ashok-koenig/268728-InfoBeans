@@ -9,6 +9,7 @@ import com.example.enrollment.exception.AlreadyEnrolledException
 import com.example.enrollment.exception.CourseNotFoundException
 import com.example.enrollment.exception.EnrollmentNotFoundException
 import com.example.enrollment.exception.PaymentDeclinedException
+import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
 
 @Service
@@ -19,14 +20,29 @@ class EnrollmentService(
     private val pricing: PricingPolicy
 ) {
 
+    private val log = LoggerFactory.getLogger(EnrollmentService::class.java)
+
     fun enroll(courseId: Long, studentEmail: String, couponCode: String?): Enrollment {
-        val course = courses.findById(courseId) ?: throw CourseNotFoundException(courseId)
-        if (enrollments.exists(courseId, studentEmail)) throw AlreadyEnrolledException(studentEmail, courseId)
+        log.info("Enrolment requested by $studentEmail for course $courseId")
+        val course = courses.findById(courseId)
+        if(course == null) {
+            log.warn("course $courseId not found")
+            throw CourseNotFoundException(courseId)
+        }
+        if (enrollments.exists(courseId, studentEmail)){
+            log.warn("$studentEmail is already enrolled in course $courseId")
+            throw AlreadyEnrolledException(studentEmail, courseId)
+        }
 
         val amount = pricing.priceFor(course, couponCode)
-        if (!payments.charge(studentEmail, amount)) throw PaymentDeclinedException(studentEmail)
+        if (!payments.charge(studentEmail, amount)) {
+            log.warn("Payment declined for $studentEmail")
+            throw PaymentDeclinedException(studentEmail)
+        }
 
-        return enrollments.save(Enrollment(null, courseId, studentEmail, amount))
+        val saved = enrollments.save(Enrollment(null, courseId, studentEmail, amount))
+        log.info("$studentEmail enrolled in course $courseId and paid $amount")
+        return saved
     }
 
     fun get(enrollmentId: Long): Enrollment =
