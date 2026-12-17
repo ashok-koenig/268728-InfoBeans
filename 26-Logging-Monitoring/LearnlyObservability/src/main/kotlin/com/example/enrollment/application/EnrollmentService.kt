@@ -5,6 +5,7 @@ import com.example.enrollment.domain.Enrollment
 import com.example.enrollment.domain.EnrollmentRepository
 import com.example.enrollment.domain.PaymentGateway
 import com.example.enrollment.domain.PricingPolicy
+import com.example.enrollment.domain.maskEmail
 import com.example.enrollment.exception.AlreadyEnrolledException
 import com.example.enrollment.exception.CourseNotFoundException
 import com.example.enrollment.exception.EnrollmentNotFoundException
@@ -23,25 +24,47 @@ class EnrollmentService(
     private val log = LoggerFactory.getLogger(EnrollmentService::class.java)
 
     fun enroll(courseId: Long, studentEmail: String, couponCode: String?): Enrollment {
-        log.info("Enrolment requested by $studentEmail for course $courseId")
+        log.atInfo().setMessage("Enrollment requested")
+            .addKeyValue("event", "enrollment.requested")
+            .addKeyValue("courseId", courseId)
+            .addKeyValue("student", maskEmail(studentEmail))
+            .log()
         val course = courses.findById(courseId)
         if(course == null) {
-            log.warn("course $courseId not found")
+            log.atWarn().setMessage("Enrollment rejected")
+                .addKeyValue("event", "enrollment.rejected")
+                .addKeyValue("reason", "course_not_found")
+                .addKeyValue("courseId", courseId).log()
             throw CourseNotFoundException(courseId)
         }
         if (enrollments.exists(courseId, studentEmail)){
-            log.warn("$studentEmail is already enrolled in course $courseId")
+            log.atWarn().setMessage("Enrollment rejected")
+                .addKeyValue("event", "enrollment.rejected")
+                .addKeyValue("reason", "already_enrolled")
+                .addKeyValue("courseId", courseId).log()
             throw AlreadyEnrolledException(studentEmail, courseId)
         }
 
         val amount = pricing.priceFor(course, couponCode)
         if (!payments.charge(studentEmail, amount)) {
-            log.warn("Payment declined for $studentEmail")
+            log.atWarn().setMessage("Payment declined")
+                .addKeyValue("event", "payment.declined")
+                .addKeyValue("reason", "payment_failed")
+                .addKeyValue("courseId", courseId)
+                .addKeyValue("student", maskEmail(studentEmail))
+                .log()
             throw PaymentDeclinedException(studentEmail)
         }
 
         val saved = enrollments.save(Enrollment(null, courseId, studentEmail, amount))
-        log.info("$studentEmail enrolled in course $courseId and paid $amount")
+        log.atInfo().setMessage("Student enrolled")
+            .addKeyValue("event", "enrollment.created")
+            .addKeyValue("enrollmentId", saved.id)
+            .addKeyValue("courseId", courseId)
+            .addKeyValue("course", course.title)
+            .addKeyValue("amount", amount)
+            .addKeyValue("student", maskEmail(studentEmail))
+            .log()
         return saved
     }
 
