@@ -1,0 +1,53 @@
+<dashboard version="1.1" theme="light">
+  <label>Learnly business KPIs</label>
+  <description>Enrolments, revenue and payment declines from the structured logs</description>
+  <row>
+    <panel>
+      <title>Enrolments</title>
+      <single>
+        <search>
+          <query>index=learnly event=enrollment.created | stats count</query>
+          <earliest>-24h@h</earliest>
+          <latest>now</latest>
+        </search>
+      </single>
+    </panel>
+    <panel>
+      <title>Revenue (INR)</title>
+      <single>
+        <search>
+          <query>index=learnly event=enrollment.created | stats sum(amount) as revenue</query>
+          <earliest>-24h@h</earliest>
+          <latest>now</latest>
+        </search>
+        <option name="numberPrecision">0.00</option>
+      </single>
+    </panel>
+  </row>
+  <row>
+    <panel>
+      <title>Enrolments per course</title>
+      <chart>
+        <search>
+          <query>index=learnly event=enrollment.created | stats count by course</query>
+          <earliest>-24h@h</earliest>
+          <latest>now</latest>
+        </search>
+        <option name="charting.chart">bar</option>
+      </chart>
+    </panel>
+  </row>
+  <row>
+    <panel>
+      <title>Payment declines over time</title>
+      <chart>
+        <search>
+          <query>index=learnly event=payment.declined | timechart span=1h count</query>
+          <earliest>-24h@h</earliest>
+          <latest>now</latest>
+        </search>
+        <option name="charting.chart">column</option>
+      </chart>
+    </panel>
+  </row>
+</dashboard>

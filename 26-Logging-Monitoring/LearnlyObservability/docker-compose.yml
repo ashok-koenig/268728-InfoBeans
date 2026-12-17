@@ -1,0 +1,18 @@
+# Splunk Enterprise for the demo. Starting it accepts the Splunk General Terms (see the DemoScript).
+# Only the web UI (8000) and the HTTP Event Collector (8088) are published: Splunk's own
+# management port 8089 stays inside the container because the application uses 8089.
+services:
+  splunk:
+    image: splunk/splunk:latest
+    container_name: learnly-splunk
+    environment:
+      SPLUNK_START_ARGS: "--accept-license"
+      SPLUNK_GENERAL_TERMS: "--accept-sgt-current-at-splunk-com"
+      SPLUNK_PASSWORD: "Learnly#2026"
+      SPLUNK_HEC_TOKEN: "learnly-hec-token"
+    ports:
+      - "8000:8000"
+      - "8088:8088"
+    volumes:
+      - ./splunk/learnly:/opt/splunk/etc/apps/learnly
+      - ./logs:/var/log/learnly
