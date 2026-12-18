@@ -9,7 +9,21 @@ class RefundPolicy {
 
     fun refundFor(amountPaid: BigDecimal, courseStart: LocalDate, today: LocalDate): BigDecimal {
         val daysBefore = ChronoUnit.DAYS.between(today, courseStart)
-        return if (daysBefore >= 7) amountPaid
-        else amountPaid.multiply(BigDecimal("0.50")).setScale(2, RoundingMode.HALF_UP)
+        val tier = RefundTier.forDaysBefore(daysBefore)
+        return amountPaid.multiply(tier.share).setScale(2, RoundingMode.HALF_UP)
+    }
+}
+
+enum class RefundTier(val share: BigDecimal){
+    FULL(BigDecimal("1.00")),
+    HALF(BigDecimal("0.50")),
+    NONE(BigDecimal("0.00"));
+
+    companion object {
+        fun forDaysBefore(daysBefore: Long): RefundTier = when {
+            daysBefore >= 7 -> FULL
+            daysBefore >= 1 -> HALF
+            else -> NONE
+        }
     }
 }

@@ -23,4 +23,10 @@ class RefundPolicyTest {
         assertEquals(BigDecimal("249.50"),
             policy.refundFor(paid, start, start.minusDays(3)))
     }
+
+    @Test
+    fun `no refund on the day the course starts`() {
+        assertEquals(BigDecimal("0.00"),
+            policy.refundFor(paid, start, start))
+    }
 }
