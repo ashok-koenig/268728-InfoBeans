@@ -39,6 +39,19 @@ tasks.jacocoTestReport {
     }
 }
 
+detekt {
+    buildUponDefaultConfig = true
+}
+
+sonar {
+    properties {
+        property("sonar.projectKey", "learnly-quality")
+        property("sonar.projectName", "Learnly Quality")
+        property("sonar.host.url", "http://localhost:9000")
+        property("sonar.coverage.jacoco.xmlReportPaths", "build/reports/jacoco/test/jacocoTestReport.xml")
+    }
+}
+
 tasks.jacocoTestCoverageVerification {
     violationRules {
         rule {
@@ -52,17 +65,4 @@ tasks.jacocoTestCoverageVerification {
 
 tasks.check {
     dependsOn(tasks.jacocoTestCoverageVerification)
-}
-
-detekt {
-    buildUponDefaultConfig = true
-}
-
-sonar {
-    properties {
-        property("sonar.projectKey", "learnly-quality")
-        property("sonar.projectName", "Learnly Quality")
-        property("sonar.host.url", "http://localhost:9000")
-        property("sonar.coverage.jacoco.xmlReportPaths", "build/reports/jacoco/test/jacocoTestReport.xml")
-    }
 }

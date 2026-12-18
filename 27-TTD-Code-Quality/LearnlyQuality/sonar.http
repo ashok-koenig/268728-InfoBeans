@@ -1,0 +1,50 @@
+### Sonar API requests for the Demo 6 steps. Pick the environment "dev" in the top bar of the editor.
+### Variables: {{host}} and {{projectKey}} come from http-client.env.json, {{password}} from http-client.private.env.json.
+
+### Step 1: is SonarQube up? (repeat until "status":"UP")
+GET {{host}}/api/system/status
+
+### Step 2a: change the default password (the first and only time; the old password is admin)
+POST {{host}}/api/users/change_password
+Authorization: Basic admin admin
+Content-Type: application/x-www-form-urlencoded
+
+login=admin&previousPassword=admin&password={{password}}
+
+### Step 2b: the old password must now be rejected ({"valid":false})
+GET {{host}}/api/authentication/validate
+Authorization: Basic admin admin
+
+### Step 2c: create an analysis token (shown once; copy it into the SONAR_TOKEN field of the run configuration "9 sonar")
+POST {{host}}/api/user_tokens/generate
+Authorization: Basic admin {{password}}
+Content-Type: application/x-www-form-urlencoded
+
+name=learnly-demo&type=GLOBAL_ANALYSIS_TOKEN
+
+### Step 2d: the new password must be accepted ({"valid":true})
+GET {{host}}/api/authentication/validate
+Authorization: Basic admin {{password}}
+
+### Step 3: is the background task finished? (wait for "queue":[] and "status":"SUCCESS" under current)
+GET {{host}}/api/ce/component?component={{projectKey}}
+Authorization: Basic admin {{password}}
+
+### Step 4a: the quality gate
+GET {{host}}/api/qualitygates/project_status?projectKey={{projectKey}}
+Authorization: Basic admin {{password}}
+
+### Step 4b: the measures
+GET {{host}}/api/measures/component?component={{projectKey}}&metricKeys=ncloc,coverage,bugs,vulnerabilities,code_smells,violations,cognitive_complexity
+Authorization: Basic admin {{password}}
+
+### Step 4c: the open issues
+GET {{host}}/api/issues/search?componentKeys={{projectKey}}&ps=500&resolved=false
+Authorization: Basic admin {{password}}
+
+### Step 4d: switch the project to the bigger Kotlin profile (HTTP 204), then run "9 sonar" again
+POST {{host}}/api/qualityprofiles/add_project
+Authorization: Basic admin {{password}}
+Content-Type: application/x-www-form-urlencoded
+
+language=kotlin&project={{projectKey}}&qualityProfile=Sonar way comprehensive

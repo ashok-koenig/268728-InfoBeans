@@ -3,7 +3,9 @@
   <ManuallySuppressedIssues/>
   <CurrentIssues>
     <ID>EmptyCatchBlock:EnrollmentManager.kt:EnrollmentManager${ }</ID>
+    <ID>ForbiddenComment:EnrollmentManager.kt:EnrollmentManager$// TODO: this class does far too much, split it</ID>
     <ID>MagicNumber:EnrollmentManager.kt:EnrollmentManager$14</ID>
+    <ID>MagicNumber:EnrollmentManager.kt:EnrollmentManager$3</ID>
     <ID>MagicNumber:EnrollmentManager.kt:EnrollmentManager$7</ID>
     <ID>NestedBlockDepth:EnrollmentManager.kt:EnrollmentManager$fun enroll: Enrollment</ID>
     <ID>SwallowedException:EnrollmentManager.kt:EnrollmentManager$ex: Exception</ID>

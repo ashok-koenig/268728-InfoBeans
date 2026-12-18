@@ -1,6 +1,6 @@
 package com.example.enrollment
 
-import com.example.enrollment.application.EnrollmentManager
+import com.example.enrollment.application.EnrollmentService
 import com.example.enrollment.domain.Course
 import com.example.enrollment.domain.Enrollment
 import com.example.enrollment.exception.AlreadyEnrolledException
@@ -22,7 +22,7 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-class EnrollmentManagerTest {
+class EnrollmentServiceTest {
     private val course = Course(1L, "Spring Boot Essentials", BigDecimal("499.00"), LocalDate.of(2027, 3, 1), 1)
     private val courses = FakeCourses(course)
     private val enrollments = FakeEnrollments()
@@ -30,8 +30,8 @@ class EnrollmentManagerTest {
     private val notifier = RecordingNotifier()
     private val email = "asha@mail.example"
 
-    private fun managerOn(day: String) =
-        EnrollmentManager(
+    private fun serviceOn(day: String) =
+        EnrollmentService(
             courses,
             enrollments,
             payments,
@@ -46,7 +46,7 @@ class EnrollmentManagerTest {
 
     @Test
     fun `a student who enrols 19 days ahead gets the early bird price`() {
-        val saved = managerOn("2027-02-10").enroll(1L, email, null)
+        val saved = serviceOn("2027-02-10").enroll(1L, email, null)
 
         assertEquals(BigDecimal("424.15"), saved.amountPaid)
         assertEquals(listOf(BigDecimal("424.15")), payments.charges)
@@ -54,21 +54,21 @@ class EnrollmentManagerTest {
 
     @Test
     fun `the student coupon takes ten percent off the full price`() {
-        val saved = managerOn("2027-02-20").enroll(1L, email, "STUDENT10")
+        val saved = serviceOn("2027-02-20").enroll(1L, email, "STUDENT10")
 
         assertEquals(BigDecimal("449.10"), saved.amountPaid)
     }
 
     @Test
     fun `early bird and coupon add up to 381 74`() {
-        val saved = managerOn("2027-02-10").enroll(1L, email, "STUDENT10")
+        val saved = serviceOn("2027-02-10").enroll(1L, email, "STUDENT10")
 
         assertEquals(BigDecimal("381.74"), saved.amountPaid)
     }
 
     @Test
     fun `the enrolment is stored and the receipt is sent`() {
-        val saved = managerOn("2027-02-10").enroll(1L, email, null)
+        val saved = serviceOn("2027-02-10").enroll(1L, email, null)
 
         assertNotNull(saved.id)
         assertEquals(listOf(saved), enrollments.all())
@@ -77,21 +77,21 @@ class EnrollmentManagerTest {
 
     @Test
     fun `an unknown course is rejected`() {
-        assertFailsWith<CourseNotFoundException> { managerOn("2027-02-10").enroll(99L, email, null) }
+        assertFailsWith<CourseNotFoundException> { serviceOn("2027-02-10").enroll(99L, email, null) }
     }
 
     @Test
     fun `the same student cannot enrol twice`() {
         enrolledOn("2027-02-01")
 
-        assertFailsWith<AlreadyEnrolledException> { managerOn("2027-02-10").enroll(1L, email, null) }
+        assertFailsWith<AlreadyEnrolledException> { serviceOn("2027-02-10").enroll(1L, email, null) }
     }
 
     @Test
     fun `a full course is rejected and nothing is charged`() {
         enrollments.save(Enrollment(null, 1L, "ravi@mail.example", BigDecimal("499.00"), LocalDate.of(2027, 2, 1)))
 
-        assertFailsWith<CourseFullException> { managerOn("2027-02-10").enroll(1L, email, null) }
+        assertFailsWith<CourseFullException> { serviceOn("2027-02-10").enroll(1L, email, null) }
 
         assertTrue(payments.charges.isEmpty())
     }
@@ -100,7 +100,7 @@ class EnrollmentManagerTest {
     fun `a declined payment stores nothing`() {
         payments.approveCharges = false
 
-        assertFailsWith<PaymentDeclinedException> { managerOn("2027-02-10").enroll(1L, email, null) }
+        assertFailsWith<PaymentDeclinedException> { serviceOn("2027-02-10").enroll(1L, email, null) }
 
         assertTrue(enrollments.all().isEmpty())
         assertTrue(notifier.receipts.isEmpty())
@@ -110,7 +110,7 @@ class EnrollmentManagerTest {
     fun `a broken mail server does not fail the enrolment`() {
         notifier.failing = true
 
-        val saved = managerOn("2027-02-10").enroll(1L, email, null)
+        val saved = serviceOn("2027-02-10").enroll(1L, email, null)
 
         assertEquals(listOf(saved), enrollments.all())
     }
@@ -119,7 +119,7 @@ class EnrollmentManagerTest {
     fun `cancelling a week ahead refunds everything`() {
         val saved = enrolledOn("2027-02-01")
 
-        val refund = managerOn("2027-02-22").cancel(saved.id!!, email)
+        val refund = serviceOn("2027-02-22").cancel(saved.id!!, email)
 
         assertEquals(BigDecimal("424.15"), refund)
         assertEquals(listOf(BigDecimal("424.15")), payments.refunds)
@@ -139,7 +139,7 @@ class EnrollmentManagerTest {
 
         expected.forEach { (day, refund) ->
             val saved = enrolledOn("2027-02-01")
-            assertEquals(BigDecimal(refund), managerOn(day).cancel(saved.id!!, email), "cancelled on $day")
+            assertEquals(BigDecimal(refund), serviceOn(day).cancel(saved.id!!, email), "cancelled on $day")
         }
     }
 
@@ -147,7 +147,7 @@ class EnrollmentManagerTest {
     fun `cancelling on the start day refunds nothing and never calls the gateway`() {
         val saved = enrolledOn("2027-02-01")
 
-        val refund = managerOn("2027-03-01").cancel(saved.id!!, email)
+        val refund = serviceOn("2027-03-01").cancel(saved.id!!, email)
 
         assertEquals(BigDecimal("0.00"), refund)
         assertTrue(payments.refunds.isEmpty())
@@ -156,7 +156,7 @@ class EnrollmentManagerTest {
 
     @Test
     fun `an unknown enrolment cannot be cancelled`() {
-        assertFailsWith<EnrollmentNotFoundException> { managerOn("2027-02-10").cancel(99L, email) }
+        assertFailsWith<EnrollmentNotFoundException> { serviceOn("2027-02-10").cancel(99L, email) }
     }
 
     @Test
@@ -164,7 +164,7 @@ class EnrollmentManagerTest {
         val saved = enrolledOn("2027-02-01")
 
         assertFailsWith<NotYourEnrollmentException> {
-            managerOn("2027-02-10").cancel(saved.id!!, "mallory@mail.example")
+            serviceOn("2027-02-10").cancel(saved.id!!, "mallory@mail.example")
         }
 
         assertNotNull(enrollments.findById(saved.id!!))
@@ -175,7 +175,7 @@ class EnrollmentManagerTest {
         val saved = enrolledOn("2027-02-01")
         payments.approveRefunds = false
 
-        assertFailsWith<RefundFailedException> { managerOn("2027-02-10").cancel(saved.id!!, email) }
+        assertFailsWith<RefundFailedException> { serviceOn("2027-02-10").cancel(saved.id!!, email) }
 
         assertNotNull(enrollments.findById(saved.id!!))
         assertTrue(notifier.cancellations.isEmpty())
@@ -185,6 +185,6 @@ class EnrollmentManagerTest {
     fun `an enrolment of a course that has disappeared cannot be cancelled`() {
         val orphan = enrollments.save(Enrollment(null, 42L, email, BigDecimal("100.00"), LocalDate.of(2027, 2, 1)))
 
-        assertFailsWith<CourseNotFoundException> { managerOn("2027-02-10").cancel(orphan.id!!, email) }
+        assertFailsWith<CourseNotFoundException> { serviceOn("2027-02-10").cancel(orphan.id!!, email) }
     }
 }
