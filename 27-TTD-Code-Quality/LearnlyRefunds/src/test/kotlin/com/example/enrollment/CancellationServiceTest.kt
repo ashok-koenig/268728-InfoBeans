@@ -1,5 +1,6 @@
 package com.example.enrollment
 
+import com.example.enrollment.application.CancellationService
 import com.example.enrollment.domain.Course
 import com.example.enrollment.domain.CourseRepository
 import com.example.enrollment.domain.Enrollment
@@ -43,7 +44,8 @@ class CancellationServiceTest {
         enrollments,
         courses,
         payments,
-        Clock.fixed(Instant.parse("${day}T10:00:00Z"), ZoneId.of("UTC")))
+        Clock.fixed(Instant.parse("${day}T10:00:00Z"), ZoneId.of("UTC"))
+    )
 
     @Test
     fun `a late cancellation refunds half and removes the enrollment`() {
