@@ -6,8 +6,11 @@ import com.example.enrollment.domain.CourseRepository
 import com.example.enrollment.domain.EnrollmentRepository
 import com.example.enrollment.domain.PaymentGateway
 import com.example.enrollment.domain.RefundPolicy
+import com.example.enrollment.exception.CourseNotFoundException
+import com.example.enrollment.exception.EnrollmentNotFoundException
 import org.springframework.stereotype.Service
 import java.time.Clock
+import java.time.LocalDate
 
 @Service
 class CancellationService(
@@ -18,5 +21,14 @@ class CancellationService(
     private val refunds: RefundPolicy = RefundPolicy()
 ) {
 
-    fun cancel(enrollmentId: Long, studentEmail: String): Cancellation = TODO("not written yet")
+    fun cancel(enrollmentId: Long, studentEmail: String): Cancellation {
+        val enrollment = enrollments.findById(enrollmentId) ?: throw EnrollmentNotFoundException(enrollmentId)
+        val course = courses.findById(enrollment.courseId) ?: throw CourseNotFoundException(enrollment.courseId)
+
+        val refund = refunds.refundFor(enrollment.amountPaid, course.startDate, LocalDate.now(clock))
+        payments.refund(studentEmail, refund)
+
+        enrollments.delete(enrollmentId)
+        return Cancellation(enrollmentId, refund)
+    }
 }
