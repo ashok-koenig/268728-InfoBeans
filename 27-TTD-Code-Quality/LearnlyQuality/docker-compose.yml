@@ -1,0 +1,10 @@
+# SonarQube Community Build for the demo (LGPL, no licence click-through).
+# Only the web UI (9000) is published; the application port 8089 stays free.
+services:
+  sonarqube:
+    image: sonarqube:community
+    container_name: learnly-sonarqube
+    environment:
+      SONAR_ES_BOOTSTRAP_CHECKS_DISABLE: "true"
+    ports:
+      - "9000:9000"
