@@ -7,6 +7,7 @@ import com.example.enrollment.domain.Enrollment
 import com.example.enrollment.domain.EnrollmentRepository
 import com.example.enrollment.domain.PaymentGateway
 import com.example.enrollment.domain.PaymentResult
+import io.mockk.Called
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
@@ -53,6 +54,15 @@ class CancellationServiceTest {
 
         assertEquals(BigDecimal("249.50"), result.refund)
         verify { payments.refund("asha@email.com", BigDecimal("249.50")) }
+        verify { enrollments.delete(5L) }
+    }
+
+    @Test
+    fun `nothing is refunded on the day the course starts`() {
+        val result = serviceOn("2027-03-01").cancel(5L, "asha@email.com")
+
+        assertEquals(BigDecimal("0.00"), result.refund)
+        verify { payments wasNot Called }
         verify { enrollments.delete(5L) }
     }
 }
