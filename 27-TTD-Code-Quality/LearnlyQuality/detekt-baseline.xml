@@ -1,0 +1,16 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>EmptyCatchBlock:EnrollmentManager.kt:EnrollmentManager${ }</ID>
+    <ID>MagicNumber:EnrollmentManager.kt:EnrollmentManager$14</ID>
+    <ID>MagicNumber:EnrollmentManager.kt:EnrollmentManager$7</ID>
+    <ID>NestedBlockDepth:EnrollmentManager.kt:EnrollmentManager$fun enroll: Enrollment</ID>
+    <ID>SwallowedException:EnrollmentManager.kt:EnrollmentManager$ex: Exception</ID>
+    <ID>ThrowsCount:EnrollmentManager.kt:EnrollmentManager$fun cancel: BigDecimal</ID>
+    <ID>ThrowsCount:EnrollmentManager.kt:EnrollmentManager$fun enroll: Enrollment</ID>
+    <ID>TooGenericExceptionCaught:EnrollmentManager.kt:EnrollmentManager$ex: Exception</ID>
+    <ID>WildcardImport:EnrollmentManager.kt:import com.example.enrollment.domain.*</ID>
+    <ID>WildcardImport:EnrollmentManager.kt:import com.example.enrollment.exception.*</ID>
+  </CurrentIssues>
+</SmellBaseline>

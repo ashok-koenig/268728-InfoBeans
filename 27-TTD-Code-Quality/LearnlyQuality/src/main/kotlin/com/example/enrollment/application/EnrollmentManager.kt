@@ -1,43 +1,55 @@
 package com.example.enrollment.application
 
-import com.example.enrollment.domain.*
-import com.example.enrollment.exception.*
+import com.example.enrollment.domain.CourseRepository
+import com.example.enrollment.domain.Enrollment
+import com.example.enrollment.domain.EnrollmentRepository
+import com.example.enrollment.domain.Notifier
+import com.example.enrollment.domain.PaymentGateway
+import com.example.enrollment.exception.AlreadyEnrolledException
+import com.example.enrollment.exception.CourseFullException
+import com.example.enrollment.exception.CourseNotFoundException
+import com.example.enrollment.exception.EnrollmentNotFoundException
+import com.example.enrollment.exception.NotYourEnrollmentException
+import com.example.enrollment.exception.PaymentDeclinedException
+import com.example.enrollment.exception.RefundFailedException
 import java.math.BigDecimal
 import java.math.RoundingMode
 import java.time.Clock
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 
-// TODO: this class does far too much, split it
-class EnrollmentManager(val c: CourseRepository, val e: EnrollmentRepository, val p: PaymentGateway, val n: Notifier, val clk: Clock) {
-
-    var Last_Message: String = ""
-    private val adminPassword = "learnly123"
-    private var counter = 0
-
-    fun enroll(courseId: Long, email: String, coupon: String?): Enrollment {
+class EnrollmentManager(
+    val c: CourseRepository,
+    val e: EnrollmentRepository,
+    val p: PaymentGateway,
+    val n: Notifier,
+    val clk: Clock,
+) {
+    fun enroll(
+        courseId: Long,
+        email: String,
+        coupon: String?,
+    ): Enrollment {
         val course = c.findById(courseId)
-        if(course != null) {
-            if(!e.exists(courseId, email)) {
-                if(e.countByCourse(courseId) < course.seats) {
+        if (course != null) {
+            if (!e.exists(courseId, email)) {
+                if (e.countByCourse(courseId) < course.seats) {
                     val today = LocalDate.now(clk)
                     var price = course.price
                     val days = ChronoUnit.DAYS.between(today, course.startDate)
-                    if(days >= 14) {
+                    if (days >= 14) {
                         price = price.multiply(BigDecimal("0.85"))
                     }
-                    if(coupon != null) {
-                        if(coupon == "STUDENT10") {
+                    if (coupon != null) {
+                        if (coupon == "STUDENT10") {
                             price = price.multiply(BigDecimal("0.90"))
                         }
                     }
                     price = price.setScale(2, RoundingMode.HALF_UP)
                     val r = p.charge(email, price)
-                    if(r.approved) {
+                    if (r.approved) {
                         val saved = e.save(Enrollment(null, courseId, email, price, today))
-                        notifyStudent(email, course.title, price, false, 3, true, "receipt")
-                        println("enrolled " + email + " as " + saved.id!!)
-                        Last_Message = "ok"
+                        sendReceipt(email, course.title, price)
                         return saved
                     } else {
                         throw PaymentDeclinedException(email)
@@ -53,7 +65,10 @@ class EnrollmentManager(val c: CourseRepository, val e: EnrollmentRepository, va
         }
     }
 
-    fun cancel(id: Long, email: String): BigDecimal {
+    fun cancel(
+        id: Long,
+        email: String,
+    ): BigDecimal {
         val en = e.findById(id)
         if (en == null) throw EnrollmentNotFoundException(id)
         if (en.studentEmail != email) throw NotYourEnrollmentException(id)
@@ -76,26 +91,29 @@ class EnrollmentManager(val c: CourseRepository, val e: EnrollmentRepository, va
             }
         }
         e.delete(id)
-        notifyStudent(email, course.title, refund, true, 3, true, "cancellation")
-        // println("cancelled " + id)
-        // counter = counter + 1
-        Last_Message = "cancelled"
+        sendCancellation(email, course.title, refund)
         return refund
     }
 
-    private fun notifyStudent(email: String, title: String, amount: BigDecimal, isCancel: Boolean, retries: Int, quiet: Boolean, tag: String) {
+    private fun sendReceipt(
+        email: String,
+        title: String,
+        amount: BigDecimal,
+    ) {
         try {
-            if (isCancel) {
-                n.sendCancellation(email, title, amount)
-            } else {
-                n.sendReceipt(email, title, amount)
-            }
+            n.sendReceipt(email, title, amount)
         } catch (ex: Exception) {
         }
     }
 
-    fun unusedHelper(x: Int): Int {
-        val temp = 5
-        return x
+    private fun sendCancellation(
+        email: String,
+        title: String,
+        refund: BigDecimal,
+    ) {
+        try {
+            n.sendCancellation(email, title, refund)
+        } catch (ex: Exception) {
+        }
     }
 }
