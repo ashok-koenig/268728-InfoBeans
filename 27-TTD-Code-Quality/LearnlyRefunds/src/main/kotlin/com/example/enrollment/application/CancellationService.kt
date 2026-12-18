@@ -26,7 +26,9 @@ class CancellationService(
         val course = courses.findById(enrollment.courseId) ?: throw CourseNotFoundException(enrollment.courseId)
 
         val refund = refunds.refundFor(enrollment.amountPaid, course.startDate, LocalDate.now(clock))
-        payments.refund(studentEmail, refund)
+        if(refund.signum() > 0) {
+            payments.refund(studentEmail, refund)
+        }
 
         enrollments.delete(enrollmentId)
         return Cancellation(enrollmentId, refund)
